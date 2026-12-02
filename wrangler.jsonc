@@ -1,0 +1,39 @@
+// Cloudflare config for the MAGXTV.CLICK site worker (Next.js via OpenNext).
+// Build + deploy:  bash scripts/deploy-cf.sh
+//
+// One-time setup (needs a Cloudflare API token with Workers + KV + DNS for the
+// magxtv.click zone):
+//   1. create the KV namespace:
+//        bunx wrangler kv namespace create MAGXTV_KV
+//      put the returned id below (same namespace the notifier worker binds).
+//   2. store secrets:
+//        bunx wrangler secret put VAPID_PRIVATE_JWK_JSON
+//        bunx wrangler secret put ADMIN_TOKEN        # optional, guards /api/push/test
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "magxtv-click",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MAGXTV_KV",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BApe_oqFy-uGhiGflHq65jxLZ8wp3Z7ef_Fk7etWm6SQcBcAbK5EXJx0-b7akAt9PI4rI3ZyFYWNKB-uzN_DU1A",
+    "VAPID_SUBJECT": "mailto:admin@magxtv.click"
+  },
+  "routes": [
+    { "pattern": "magxtv.click", "custom_domain": true },
+    { "pattern": "www.magxtv.click", "custom_domain": true }
+  ]
+}
